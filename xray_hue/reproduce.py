@@ -103,7 +103,9 @@ def main(out):
         for d in ("YOLO11n","YOLOv8n","RT-DETR-L") for a in ("Base","C3","C4") for i in angles
     ])
 
-    pds = unique(read("pdsxray_official.csv"),lambda r:(int(r["R"]),int(r["seed"]),r["role"],r["view"]))
+    pds_rows = read("pdsxray_official.csv")
+    pds = unique((row for row in pds_rows if row["arm"] != "basepds"),
+                 lambda r:(int(r["R"]),int(r["seed"]),r["role"],r["view"]))
     candidates = rule["candidates_deg"]
     ref = rule["reference_R"]
 
@@ -153,6 +155,28 @@ def main(out):
                     stats(row,f"{metric}_{suffix}",values)
             paired.append(row)
     write(out,"pdsxray_paired_effects.csv",paired)
+
+    baseline = unique((row for row in pds_rows if row["arm"] == "basepds"),
+                      lambda row: (int(row["seed"]), row["role"], row["view"]))
+    seed100_effects = []
+    for domain, expected in ((2, "11.68"), (3, "8.56")):
+        views = (f"domain{domain}", f"domain{domain}_pds")
+        base = [baseline[100, "target", view] for view in views]
+        full = [pds[selected, 100, "target", view] for view in views]
+        if len({row["images"] for row in base + full}) != 1:
+            raise ValueError(f"unmatched image counts for PDSXray domain {domain}")
+        base_change = pct(base[1]) - pct(base[0])
+        full_change = pct(full[1]) - pct(full[0])
+        mitigation = full_change - base_change
+        require_round(mitigation, expected)
+        seed100_effects.append(dict(
+            domain=domain, seed=100, image_pairs=int(base[0]["images"]),
+            base_original_mAP50_pct=pct(base[0]), base_changed_mAP50_pct=pct(base[1]),
+            full_original_mAP50_pct=pct(full[0]), full_changed_mAP50_pct=pct(full[1]),
+            base_change_pp=base_change, full_change_pp=full_change,
+            mitigation_vs_base_pp=mitigation,
+        ))
+    write(out, "pdsxray_seed100_full_vs_base.csv", seed100_effects)
 
     draws=defaultdict(list)
     ids=defaultdict(set)
