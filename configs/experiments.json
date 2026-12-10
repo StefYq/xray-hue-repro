@@ -1,0 +1,118 @@
+{
+  "ultralytics": "8.3.0",
+  "seeds": [
+    100,
+    123,
+    2026
+  ],
+  "arms": {
+    "Base": {
+      "hsv_h": 0.015,
+      "gain_p": 0,
+      "noise_p": 0,
+      "hue_add_deg": 0
+    },
+    "C2": {
+      "hsv_h": 0.05,
+      "gain_p": 0,
+      "noise_p": 0,
+      "hue_add_deg": 0
+    },
+    "C3": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0.3,
+      "hue_add_deg": 0
+    },
+    "A20": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0.3,
+      "hue_add_deg": 20
+    },
+    "C4": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0.3,
+      "hue_add_deg": 40
+    },
+    "HighMultiplicative": {
+      "hsv_h": 0.1111,
+      "gain_p": 0.3,
+      "noise_p": 0.3,
+      "hue_add_deg": 0
+    },
+    "C3NoGain": {
+      "hsv_h": 0.05,
+      "gain_p": 0,
+      "noise_p": 0.3,
+      "hue_add_deg": 0
+    },
+    "C3NoNoise": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0,
+      "hue_add_deg": 0
+    }
+  },
+  "augmentation": {
+    "gain_range": 0.15,
+    "noise_gain_min": 0.5,
+    "hue_probability": 0.5,
+    "injector_seed": 0
+  },
+  "yolo_train": {
+    "epochs": 150,
+    "imgsz": 640,
+    "batch": 32,
+    "workers": 8,
+    "deterministic": true,
+    "amp": true,
+    "patience": 150,
+    "cache": false,
+    "close_mosaic": 10,
+    "optimizer": "SGD",
+    "lr0": 0.01,
+    "lrf": 0.01,
+    "momentum": 0.937,
+    "weight_decay": 0.0005,
+    "warmup_epochs": 3,
+    "warmup_momentum": 0.8,
+    "warmup_bias_lr": 0.1,
+    "cos_lr": false,
+    "save": true,
+    "save_period": -1,
+    "plots": true,
+    "resume": false
+  },
+  "validation": {
+    "imgsz": 640,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 300,
+    "half": false,
+    "augment": false
+  },
+  "selection": {
+    "reference_R": 0,
+    "candidates_deg": [
+      0,
+      20,
+      40
+    ],
+    "validation_offsets_deg": [
+      -50,
+      0,
+      50
+    ],
+    "max_clean_drop_pp": 2,
+    "tie_margin_pp": 0.5
+  },
+  "opixray_classes": [
+    "Folding_Knife",
+    "Straight_Knife",
+    "Scissor",
+    "Utility_Knife",
+    "Multi-tool_Knife"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "opixray_official.csv": "Official max_det=300 archive, matched YOLOv8n archive, RT-DETR-L official handoff",
+  "pdsxray_official.csv": "Three-candidate PDSXray range-selection and target-pair handoff",
+  "pdsxray_seed100_bootstrap_*": "Official max_det=300 bootstrap archive, image pairs resampled with fixed seed-100 weights",
+  "hue_*.csv and *_hue_histogram.csv": "Accepted training-image hue-coverage statistics",
+  "opixray_split.csv": "Frozen OPIXray split manifest accompanying RT-DETR-L handoff",
+  "pdsxray_source_split.csv": "Frozen PDSXray source split manifest accompanying A20 handoff",
+  "pdsxray_target_pairs.csv": "Official PDSXray paired-subset manifest",
+  "pdsxray_target_files.csv": "Frozen PDSXray original and transformed target-file manifest",
+  "augmentations.py": "Frozen training augmentations shared across the matched handoffs",
+  "rtdetr_train.json": "Frozen RT-DETR-L experiment manifest training parameters"
+}
