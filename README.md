@@ -20,17 +20,27 @@ draws per domain and configuration. Original per-image prediction captures are
 separate from this repository; reproducing the draws themselves requires those
 captures or a new prediction pass with the original weights.
 
-Key checks are **51.39% to 86.59%** mAP₅₀ at −50° (C3 to C4, three
-YOLO11n seeds on OPIXray), **−0.86 percentage points** on clean images, and
-selection of **40°** from **0°/20°/40°** on PDSXray. The paired mitigations
-are **7.32** and **3.33 percentage points** in domains 2 and 3.
+On OPIXray, the full configuration raises the mean of each of three YOLO11n
+seeds' worse ±50° mAP₅₀ from **8.60%** with Base to **86.35%**. The
+unperturbed mean is **89.78%** with Base and **88.39%** with C4. In the
+matched C3-to-C4 comparison, mean mAP₅₀ at −50° rises from **51.39%** to
+**86.59%**.
+
+The PDSXray source validation selects **40°** from **0°/20°/40°**. In the
+seed-100 target-domain comparison, the full configuration mitigates
+recoloring losses relative to Base by **11.68** and **8.56 percentage points**
+in domains 2 and 3. The three-seed mitigations relative to C3 are **7.32**
+and **3.33 percentage points**, respectively.
 
 The archived mAP columns are fractions. Generated tables express absolute
 mAP as percent and differences as percentage points. Multiseed summaries use
 sample standard deviation. The source score averages each seed's lower result
-at −50° and +50°. The target benefit subtracts C3's paired change from a
-candidate's paired change using the same seed and image pairs. The bootstrap
-intervals describe image sampling with fixed seed-100 weights.
+at −50° and +50°. The target benefit subtracts the reference configuration's
+paired change from the candidate's paired change using the same seed and
+image pairs. `pdsxray_paired_effects.csv` uses C3 as the reference.
+`pdsxray_seed100_full_vs_base.csv` uses Base. Base participates in the
+single-seed target comparison and is outside the range selection. The
+bootstrap intervals describe image sampling with fixed seed-100 weights.
 
 ## Prepare data from the original providers
 
