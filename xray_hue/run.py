@@ -21,12 +21,17 @@ def train_args(a):
     else:
         if a.detector=="YOLOv8n" and (a.dataset!="opixray" or a.seed!=100 or a.arm not in ("Base","C3","C4")):
             raise ValueError("YOLOv8n paper protocol: OPIXray, seed 100, Base/C3/C4")
-        if a.dataset=="pdsxray" and a.arm not in ("C3","A20","C4"):
-            raise ValueError("PDSXray paper protocol: YOLO11n with C3/A20/C4")
-        if a.arm not in ("Base","C3","A20","C4") and a.seed!=100:
+        if a.arm=="A60" and a.dataset!="pdsxray":
+            raise ValueError("A60 belongs to PDSXray")
+        if a.dataset=="pdsxray" and a.arm not in ("Base","C3","A20","C4","A60"):
+            raise ValueError("PDSXray paper protocol: YOLO11n with Base/C3/A20/C4/A60")
+        if a.arm in ("C2","HighMultiplicative") and a.seed!=100:
             raise ValueError("The secondary OPIXray controls use seed 100")
         options=CONFIG["yolo_train"].copy()
-        if a.dataset=="pdsxray" and a.arm=="A20" and a.seed in (123,2026):
+        if (a.arm in ("A60", "BaseHue40", "C4NoGain", "C4NoNoise")
+                or (a.dataset == "pdsxray" and a.arm == "Base" and a.seed != 100)
+                or (a.arm in ("C3NoGain", "C3NoNoise") and a.seed != 100)
+                or (a.dataset == "pdsxray" and a.arm == "A20" and a.seed != 100)):
             options.update(max_det=300,conf=.001,iou=.7)
     return dict(options,seed=a.seed,hsv_h=recipe["hsv_h"],device=a.device,data=str(a.data.resolve()),
                 project=str(a.out.resolve().parent),name=a.out.name,exist_ok=False)
@@ -106,7 +111,10 @@ def main():
     a=p.parse_args()
     options=train_args(a) if a.action=="train" else val_args(a)
     if a.dry_run:
-        print(json.dumps({"action":a.action,"detector":a.detector,"settings":options},indent=2))
+        plan = dict(action=a.action, detector=a.detector, dataset=a.dataset, settings=options)
+        if a.action == "train":
+            plan.update(arm=a.arm, recipe=CONFIG["arms"][a.arm], augmentation=CONFIG["augmentation"])
+        print(json.dumps(plan, indent=2))
         return
     if not a.weights.is_file() or not a.data.is_file():
         p.error("provide existing data YAML and checkpoint files")

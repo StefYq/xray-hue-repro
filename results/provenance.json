@@ -8,5 +8,19 @@
   "pdsxray_target_pairs.csv": "Official PDSXray paired-subset manifest",
   "pdsxray_target_files.csv": "Frozen PDSXray original and transformed target-file manifest",
   "augmentations.py": "Frozen training augmentations shared across the matched handoffs",
-  "rtdetr_train.json": "Frozen RT-DETR-L experiment manifest training parameters"
+  "rtdetr_train.json": "Frozen RT-DETR-L experiment manifest training parameters",
+  "followup_official.csv": "57 accepted official rows. See followup_provenance.json for the original archive and six weight digests.",
+  "pdsxray_units.csv": "pds_base_seeds_20261214, 150 source and target measurements including 26 new Base evaluations across both Base archives. Source identifies the original measurement.",
+  "pdsxray_excluded.csv": "sensors_c4_ablation_pds_audit_20261227, 90 evaluations after excluding training duplicates at fixed checkpoints.",
+  "domain2_originals.csv": "sensors_c4_ablation_pds_audit_20261227, original-image scores in percent, fixed seed 100.",
+  "opixray_ablation.csv": "Union of sensors_c4_ablation_seeds_20261227 and sensors_s18_c3_seeds_20261228 with the shared C3 measurements counted once.",
+  "archive_sha256": {
+    "pds_base_d1_s100_20261214_RESULTS.tar.gz": "0131e541dab7dcdd5f573b0a45d33bf30f12cf27dc3e8800f854bb899f34f9ac",
+    "pds_base_seeds_20261214_RESULTS.tar.gz": "33b31de0adaf909b8134019d6fc3730205f7b3fab0641dc9fc3c19fbc7a0799e",
+    "sensors_c4_ablation_pds_audit_20261227_RESULTS.tar.gz": "d534a940ad509c3bea4efabee860b4f3557bbe5132bbca9181a5535e2c8ee16a",
+    "sensors_c4_ablation_seeds_20261227_RESULTS.tar.gz": "adeb81585024ffd1f6c4ad060fe446b3cbc088b11f3cd94cb1599da17d48d182",
+    "sensors_s18_c3_seeds_20261228_RESULTS.tar.gz": "0d970b56f4ce0dd133b2c85d458cbcde486ad4a8ae5dadb83a677d9d1e52ed2c"
+  },
+  "domain2_unmatched.csv": "Relative paths and SHA-256 hashes of the 681 additional originals from the domain2_all manifest in sensors_c4_ablation_pds_audit_20261227.",
+  "view_hashes.csv": "SHA-256 of server PNGs from the same archive, restricted to OPIXray gain/noise and +/-50 degree test views plus PDSXray Domain 1 +/-50 degree validation and test views."
 }

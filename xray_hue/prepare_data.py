@@ -94,6 +94,13 @@ def pds(source,out):
             image,label=source/r["image"],source/r["label"]
             checked_image(image,r["image_sha256"],out/"images"/split/image.name)
             write_label(out/"labels"/split/label.name,label_bytes(label,r["label_sha256"]))
+    # The 681 additional originals are used only for the Domain 2 coverage check.
+    for r in read("domain2_unmatched.csv"):
+        image, label = source / r["image"], source / r["label"]
+        checked_image(image, r["image_sha256"], out / "images/domain2_unmatched" / image.name)
+        write_label(out / "labels/domain2_unmatched" / label.name, label_bytes(label, r["label_sha256"]))
+    full = ["images/domain2", "images/domain2_unmatched"]
+    yaml(out, "domain2_all.yaml", {"train": full, "val": full}, PDS)
     yaml(out,"train.yaml",{"train":"images/train","val":"images/val","test":"images/test"},PDS)
     for domain in ("domain2","domain2_pds","domain3","domain3_pds","test"):
         yaml(out,f"{domain}.yaml",{"train":f"images/{domain}","val":f"images/{domain}"},PDS)
@@ -107,28 +114,75 @@ def transform(source,output,angle):
     Image.merge("HSV",(h,s,v)).convert("RGB").save(output,format="PNG",compress_level=1)
 
 
-def views(source,out,dataset):
-    split,angles,classes=("test",range(-50,51,10),OPIX) if dataset=="opixray" else ("val",(-50,0,50),PDS)
-    images=sorted((source/"images"/split).glob("*"))
-    expected=1776 if dataset=="opixray" else 489
-    if len(images)!=expected:
-        raise ValueError(f"{split}: expected {expected} images, found {len(images)}")
-    for angle in angles:
-        name="clean" if angle==0 else ("minus" if angle<0 else "plus")+str(abs(angle))
-        idir,ldir=out/"images"/name,out/"labels"/name
-        idir.mkdir(exist_ok=True,parents=True)
-        ldir.mkdir(exist_ok=True,parents=True)
-        for image in images:
-            if angle:
-                transform(image,idir/(image.stem+".png"),angle)
+def perturb(image, output, kind, index):
+    """Single-view OPIXray stress test. Index is the zero-based sorted stem rank."""
+    import numpy as np
+    with Image.open(image) as src:
+        rgb = np.asarray(src.convert("RGB"), dtype=np.float32)
+    if kind == "gain":
+        pixels = rgb * np.array([1.30, 1.0, .75], dtype=np.float32)
+    elif kind == "noise":
+        rng = np.random.default_rng(index)
+        pixels = rng.poisson(rgb * .3).astype(np.float32) / .3
+    else:
+        raise ValueError(kind)
+    Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).save(output, compress_level=1)
+
+
+def excluded_stems(split):
+    rows = read("pdsxray_source_split.csv")
+    train = {r["image_sha256"] for r in rows if r["set"] == "train"}
+    key = "domain1_test" if split == "test" else "val"
+    return {Path(r["image"]).stem for r in rows if r["set"] == key and r["image_sha256"] in train}
+
+
+def views(source, out, dataset, auxiliary=False):
+    if dataset == "opixray":
+        make_views(source, out, "test", 1776, range(-50, 51, 10), OPIX, auxiliary)
+    else:
+        for split, count in (("val", 489), ("test", 722)):
+            make_views(source, out, split, count, (-50, 0, 50), PDS, False)
+
+
+def make_views(source, out, split, expected, angles, classes, auxiliary):
+    images = sorted((source / "images" / split).glob("*"), key=lambda p: p.stem)
+    if len(images) != expected or len({p.stem for p in images}) != expected:
+        raise ValueError(f"{split}: expected {expected} unique images, found {len(images)}")
+    pds_source = classes == PDS
+    prefix = "test_" if pds_source and split == "test" else ""
+    excluded = excluded_stems(split) if pds_source else set()
+    if pds_source and (len(excluded) != (6 if split == "val" else 2)
+                       or not excluded.issubset({p.stem for p in images})):
+        raise ValueError(f"Unexpected duplicate identities in {split}")
+    variants = {"clean" if a == 0 else ("minus" if a < 0 else "plus") + str(abs(a)): a for a in angles}
+    if auxiliary:
+        variants.update(gain=None, noise=None)
+    for variant, angle in variants.items():
+        name = prefix + variant
+        idir, ldir = out / "images" / name, out / "labels" / name
+        idir.mkdir(parents=True)
+        ldir.mkdir(parents=True)
+        retained = []
+        for index, image in enumerate(images):
+            dest = idir / (image.name if angle == 0 else image.stem + ".png")
+            if angle is None:
+                perturb(image, dest, variant, index)
+            elif angle:
+                transform(image, dest, angle)
             else:
                 try:
-                    os.link(image,idir/image.name)
+                    os.link(image, dest)
                 except OSError:
-                    copyfile(image,idir/image.name)
-            label=image.stem+".txt"
-            copyfile(source/"labels"/split/label,ldir/label)
-        yaml(out,name+".yaml",{"train":f"images/{name}","val":f"images/{name}"},classes)
+                    copyfile(image, dest)
+            label = image.stem + ".txt"
+            copyfile(source / "labels" / split / label, ldir / label)
+            if image.stem not in excluded:
+                retained.append("./" + dest.relative_to(out).as_posix())
+        yaml(out, name + ".yaml", dict.fromkeys(("train", "val", split), f"images/{name}"), classes)
+        if excluded:
+            listing = name + "_excluded.txt"
+            (out / listing).write_text("\n".join(retained) + "\n", encoding="utf-8")
+            yaml(out, name + "_excluded.yaml", dict.fromkeys(("train", "val", split), listing), classes)
 
 
 if __name__=="__main__":
@@ -137,11 +191,14 @@ if __name__=="__main__":
     p.add_argument("--dataset",choices=("opixray","pdsxray"),required=True)
     p.add_argument("--source",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--auxiliary", action="store_true", help="Also generate gain and noise tests for OPIXray")
     a=p.parse_args()
+    if a.auxiliary and (a.action != "views" or a.dataset != "opixray"):
+        p.error("--auxiliary requires views --dataset opixray")
     if a.out.exists():
         p.error("choose a new output directory")
     a.out.mkdir(parents=True)
     if a.action=="views":
-        views(a.source,a.out,a.dataset)
+        views(a.source,a.out,a.dataset,a.auxiliary)
     else:
         {"opixray":opix,"pdsxray":pds}[a.dataset](a.source,a.out)

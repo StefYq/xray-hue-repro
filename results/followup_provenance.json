@@ -1,0 +1,22 @@
+{
+  "archive_sha256": "f88910e15371ffd2e1e5436f46958f1b658e70aaf98195fc08d9e38ec920697c",
+  "task": "a60pds_basehue40_20261213",
+  "training_seeds": [
+    100,
+    123,
+    2026
+  ],
+  "weights": {
+    "a60pds_s100": "0839329c908df0a5f87d6230d311ff98c05625a551067805d2c98876a910b277",
+    "basehue40_s100": "84798405c14c2eee59dfe854addb1cbf9da0407087ad50b8816f0d0fb1d27448",
+    "a60pds_s123": "b2e8e78d63a8a55819078bc3305ce46d681bd726c88bc69d76fe321f764c50cb",
+    "basehue40_s123": "963743d2c852a004d5a2e7e241450afee3f35600ff429ec82e9cdb2003f3cf8a",
+    "a60pds_s2026": "2fbe42d19964f86a840196fb66b6f1b6c6028d1541480175caaeffde9ca94b07",
+    "basehue40_s2026": "34fd13eb5ccc99137bd1a755ac83d9f3bfc1fa0148fa9609d00926069b980ec9"
+  },
+  "selection_initial_pp": 2,
+  "extension_epsilon_pp": 1,
+  "tau_pp": 0.5,
+  "heldout": "see holdout_provenance.json",
+  "paired_interval_extension": "see holdout_provenance.json"
+}

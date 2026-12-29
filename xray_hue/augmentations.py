@@ -81,17 +81,9 @@ class LowDoseNoise:
 class AdditiveHue:
     """Uniform circular hue rotation, sampled per image from [-deg, +deg].
 
-    Why this exists next to hsv_h
-    -----------------------------
-    ultralytics applies `h_new = (h * r) % 180` with r in [1-hsv_h, 1+hsv_h], i.e.
-    a *multiplicative* gain. The displacement therefore scales with each pixel's own
-    hue and vanishes as hue approaches 0. At hsv_h=0.05 the orange background peak
-    (hue ~17 in OpenCV units) moves by only +-1.7 deg, while the blue knife
-    (~110 units) moves by +-10.6 deg. No value of hsv_h can push the dominant orange
-    band past a few degrees, so hsv_h can never "cover" a real device shift of +-20 deg.
-
-    AdditiveHue is the explicit coverage operator: every pixel rotates by the same
-    angle, so raising `deg` genuinely widens the set of colour mappings seen.
+    Multiplication limits the nominal shift to 2 * hsv_h * h degrees at
+    OpenCV hue code h. Here a single offset is applied to the entire image
+    using Pillow's circular 8-bit hue channel, independently of the input hue.
     """
 
     def __init__(self, p: float = 0.5, deg: float = 20.0, seed: int | None = None):
@@ -153,7 +145,7 @@ def inject_robust_aug(dataset, gain_p: float = 0.0, gain_range: float = 0.12,
     if hue_add_p > 0:
         to_add.append(AdditiveHue(p=hue_add_p, deg=hue_add_deg, seed=seed + 2))
     if not to_add:
-        info["error"] = "nothing enabled (both p are 0)"
+        info["error"] = "no training transforms enabled"
         return info
 
     for k, aug in enumerate(to_add):

@@ -53,6 +53,30 @@
       "gain_p": 0.3,
       "noise_p": 0,
       "hue_add_deg": 0
+    },
+    "A60": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0.3,
+      "hue_add_deg": 60
+    },
+    "BaseHue40": {
+      "hsv_h": 0.015,
+      "gain_p": 0,
+      "noise_p": 0,
+      "hue_add_deg": 40
+    },
+    "C4NoGain": {
+      "hsv_h": 0.05,
+      "gain_p": 0,
+      "noise_p": 0.3,
+      "hue_add_deg": 40
+    },
+    "C4NoNoise": {
+      "hsv_h": 0.05,
+      "gain_p": 0.3,
+      "noise_p": 0,
+      "hue_add_deg": 40
     }
   },
   "augmentation": {
@@ -98,7 +122,8 @@
     "candidates_deg": [
       0,
       20,
-      40
+      40,
+      60
     ],
     "validation_offsets_deg": [
       -50,
@@ -106,7 +131,26 @@
       50
     ],
     "max_clean_drop_pp": 2,
-    "tie_margin_pp": 0.5
+    "tie_margin_pp": 0.5,
+    "epsilon_sweep_pp": [
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "tau_sweep_pp": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ]
   },
   "opixray_classes": [
     "Folding_Knife",
