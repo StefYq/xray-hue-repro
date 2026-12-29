@@ -1,0 +1,18 @@
+{
+  "xray-hue-paper-checkpoints.zip": {
+    "release": "v1.0.0",
+    "sha256": "bb4276ebd0142a41ce7521e48c5ccb23dcf7e5a6c1b707dd285cdb217b9f08c9"
+  },
+  "pdsxray-seed100-paired-predictions.zip": {
+    "release": "v1.0.0",
+    "sha256": "2f4e8ff90a606695a6024f1fc809ca0eb81c50f9b255059e9ce536830d32657e"
+  },
+  "pdsxray-a60-seed100-paired-stats.zip": {
+    "release": "v1.1.0",
+    "sha256": "d430b107b98625d63f3e4ba641f0b7c2318e9e8e97e95aa884a1e05e268484ff"
+  },
+  "xray-hue-additional-checkpoints.zip": {
+    "release": "v1.1.0",
+    "sha256": "cf5e41a00ec659eb248812296ececee359ddfdeac8322c8cfcaeda5bcb434c4e"
+  }
+}
