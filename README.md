@@ -160,32 +160,34 @@ validation and RT-DETR-L uses nonrectangular validation.
 ## Archived assets and provenance
 
 The [checkpoint catalog](results/checkpoint_catalog.csv) lists all 50 evaluated
-checkpoints by dataset, detector, training arm and seed. Together the two
-releases provide 44 of them. A blank release field identifies one of the six
-A60 or BaseHue40 checkpoints available here only by its evaluation digest.
+checkpoints by dataset, detector, training arm and seed. All 35 OPIXray and 15
+PDSXray checkpoints are available across the three releases below. Download
+the three checkpoint ZIPs for the full set or use the catalog to locate a
+specific model. Each archive includes its own checkpoint manifest.
 
 | Release | Checkpoints | Seed-100 target data |
 | --- | --- | --- |
-| [v1.0.0](https://github.com/StefYq/xray-hue-repro/releases/tag/paper-repro-assets-v1.0.0) | 32 original models | Predictions with bounding boxes for Base, C3, A20 and C4 |
-| [v1.1.0](https://github.com/StefYq/xray-hue-repro/releases/tag/paper-repro-assets-v1.1.0) | 10 additional OPIXray ablations and 2 PDSXray Base models | A60 per-image scores, classes and IoU matches for both views in each target domain |
+| [v1.0.0](https://github.com/StefYq/xray-hue-repro/releases/tag/paper-repro-assets-v1.0.0) | [32 original models](https://github.com/StefYq/xray-hue-repro/releases/download/paper-repro-assets-v1.0.0/xray-hue-paper-checkpoints.zip) | Predictions with bounding boxes for Base, C3, A20 and C4 |
+| [v1.1.0](https://github.com/StefYq/xray-hue-repro/releases/tag/paper-repro-assets-v1.1.0) | [10 OPIXray ablations and 2 PDSXray Base models](https://github.com/StefYq/xray-hue-repro/releases/download/paper-repro-assets-v1.1.0/xray-hue-additional-checkpoints.zip) | A60 per-image scores, classes and IoU matches for both views in each target domain |
+| [v1.2.0](https://github.com/StefYq/xray-hue-repro/releases/tag/paper-repro-assets-v1.2.0) | [OPIXray BaseHue40 and PDSXray A60, each at seeds 100, 123 and 2026](https://github.com/StefYq/xray-hue-repro/releases/download/paper-repro-assets-v1.2.0/xray-hue-a60-basehue40-checkpoints.zip) | A60 evaluation statistics are in v1.1.0 |
 
 Download the desired ZIPs using their original filenames. Each version has
 its own SHA256SUMS.txt. The following optional check reads the archives
-directly and never deserializes model objects. It verifies the four downloads
+directly and never deserializes model objects. It verifies the five downloads
 against [recorded SHA-256 values](results/release_assets.json) and compares
 each checkpoint with the catalog. Pass just one ZIP to check it individually.
 
 ```sh
 python -m pip install numpy
-python -m xray_hue.verify_assets xray-hue-paper-checkpoints.zip pdsxray-seed100-paired-predictions.zip xray-hue-additional-checkpoints.zip pdsxray-a60-seed100-paired-stats.zip
+python -m xray_hue.verify_assets xray-hue-paper-checkpoints.zip pdsxray-seed100-paired-predictions.zip xray-hue-additional-checkpoints.zip pdsxray-a60-seed100-paired-stats.zip xray-hue-a60-basehue40-checkpoints.zip
 ```
 
 For A60, the checker also matches the image IDs and independently computes
 both AP metrics from the stored true-positive matches. The tolerance is
 0.0001 on the 0–1 scale to accommodate sorting of tied confidences. These
 captures support AP analysis at the original matching thresholds. They do
-not contain box coordinates. A fresh A60 or BaseHue40 inference run requires
-the corresponding weights. Retrained checkpoints may differ.
+not contain box coordinates. For inference with the original models, use the
+A60 and BaseHue40 checkpoints from v1.2.0. Retrained checkpoints may differ.
 
 See `results/provenance.json`, `results/followup_provenance.json` and
 `results/holdout_provenance.json` for the original measurements. The earlier

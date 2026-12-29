@@ -14,5 +14,9 @@
   "xray-hue-additional-checkpoints.zip": {
     "release": "v1.1.0",
     "sha256": "cf5e41a00ec659eb248812296ececee359ddfdeac8322c8cfcaeda5bcb434c4e"
+  },
+  "xray-hue-a60-basehue40-checkpoints.zip": {
+    "release": "v1.2.0",
+    "sha256": "c11e3f33c49930b47ee9171eb9f207ff0d4546c65e91409ce7c0c54c533e7800"
   }
 }
